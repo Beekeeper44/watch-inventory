@@ -372,9 +372,19 @@ details.picker summary::-webkit-details-marker{display:none}
 .dpos{flex:1;text-align:center;font-size:13px;color:var(--muted)}
 .dpos b{color:var(--text)}
 .dpos .g{color:var(--green)}
-.dbody{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:20px;margin-top:16px}
+.dbody{display:grid;grid-template-columns:minmax(240px,300px) 1fr;gap:20px;margin-top:16px;align-items:start}
 .dphoto{border:1px solid var(--line2);border-radius:12px;background:radial-gradient(ellipse at 50% 40%,var(--img-a),var(--img-b) 75%);aspect-ratio:3/4.2;display:grid;place-items:center;overflow:hidden}
 .dphoto img{width:100%;height:100%;object-fit:contain}
+.dleft{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dleft .dphoto{aspect-ratio:1}
+.did{display:grid;grid-template-columns:auto 1fr;border:1px solid var(--line2);border-radius:10px;overflow:hidden;font-size:13px}
+.did span{padding:7px 10px;border-top:1px solid var(--line);word-break:break-word;min-width:0}
+.did span:nth-child(-n+2){border-top:0}
+.did span:nth-child(odd){color:var(--muted);background:var(--panel2);white-space:nowrap}
+.did span:nth-child(even){color:var(--text);font-weight:700;text-transform:capitalize}
+.did span:nth-child(-n+4):nth-child(even){font-size:14px}
+.did i{color:var(--faint);font-style:normal;font-weight:400}
+.did .cp{margin-left:6px}
 .dinfo h3{margin:2px 0 4px;font-size:19px}
 .dsub{color:var(--muted);font-size:12.5px;margin-bottom:12px}
 .dkv{display:grid;grid-template-columns:130px 1fr;gap:7px 12px;font-size:13px;align-items:center}
@@ -392,7 +402,7 @@ details.picker summary::-webkit-details-marker{display:none}
 .dadmin{text-decoration:none;color:var(--green);border-color:var(--green)}
 .dsel.on{color:var(--text)}
 .dhint{text-align:right;font-size:11.5px;color:var(--faint);margin-top:8px}
-@media (max-width:700px){ .dbody{grid-template-columns:1fr} .dphoto{aspect-ratio:1;max-height:320px} .dkv{grid-template-columns:110px 1fr} }
+@media (max-width:700px){ .dbody{grid-template-columns:1fr} .dleft .dphoto{aspect-ratio:1;max-height:320px} .dkv{grid-template-columns:110px 1fr} }
 .sheet{width:min(760px,100%);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--green-dim);border-radius:14px;padding:18px}
 .sheet .top{display:flex;gap:16px;align-items:flex-start}
 .sheet .top img{width:150px;height:150px;object-fit:contain;background:var(--input);border:1px solid var(--line);border-radius:10px}
@@ -2508,17 +2518,21 @@ function drawDetail(){
   let size = v('size'); if (size != null && /^\d+(\.\d+)?$/.test(String(size))) size = size + 'mm';
   const picked = S.sel.has(keyOf(r));
   const selN = S.sel.size;
-  const sub = [ref ? 'Ref ' + ref : null, v('dial') ? txt(v('dial')) + ' dial' : null, txt(v('movement')), size, txt(v('case'))].filter(Boolean).join(' · ');
+  const idRows = [
+    ['Brand', brand ? esc(txt(brand)) : ''],
+    ['Model', model ? esc(txt(model)) : ''],
+    ['Reference', ref ? `<b>${esc(ref)}</b>${cpBtn(ref)}` : ''],
+    ['Dial color', esc(txt(v('dial')) || '')],
+    ['Movement', esc(txt(v('movement')) || '')],
+    ['Case size', esc(size || '')],
+    ['Case material', esc(txt(v('case')) || '')]
+  ];
   const copyVal = x => x == null ? '—' : `<b>${esc(x)}</b>${cpBtn(x)}`;
   const status = txt(v('status'));
   const fields = [
     ['Estimated value', v('ev') != null ? `<b>${money(num(v('ev')))}</b>` : null],
     ['Purchase cost', v('cost') != null ? `<b>${money(num(v('cost')))}</b>` : null],
     ['Status', status ? `<span class="st ${OUT_STATUSES.includes(lc(v('status'))) ? 'out' : ''}">${esc(status)}</span> <span style="color:var(--faint)">${r.SOURCE || ''}</span>` : null],
-    ['Reference', ref ? copyVal(ref) : null],
-    ['Dial', esc(txt(v('dial')) || '')],
-    ['Movement', esc(txt(v('movement')) || '')],
-    ['Case', esc([txt(v('case')), size].filter(Boolean).join(' · '))],
     ['Bracelet', esc([txt(v('bracelet')), txt(v('braceletcolor'))].filter(Boolean).join(' · '))],
     ['Gender', esc(txt(v('gender')) || '')],
     ['Condition', esc(txt(v('condition')) || '')],
@@ -2550,10 +2564,11 @@ function drawDetail(){
     </div>
     ${D.strip && D.list.length > 1 ? `<div class="dstrip">${D.list.map((w, k) => `<button type="button" class="dth ${k === D.i ? 'on' : ''} ${hasImg(w) ? '' : 'miss'}" data-k="${k}" title="AC ${esc(w[colFor('ac')] ?? '')}">${hasImg(w) ? `<img src="${esc(w[S.imgCol])}" alt="">` : '<span>✗</span>'}<small>${esc(String(w[colFor('ac')] ?? '').slice(-4))}</small></button>`).join('')}</div>` : ''}
     <div class="dbody">
-      <div class="dphoto">${img ? `<img src="${esc(img)}" alt="${esc([brand, model].filter(Boolean).join(' '))}" onerror="this.outerHTML='<span class=&quot;no big&quot;>✗ NO IMAGE</span>'">` : '<span class="no big">✗ NO IMAGE</span>'}</div>
+      <div class="dleft">
+        <div class="dphoto">${img ? `<img src="${esc(img)}" alt="${esc([brand, model].filter(Boolean).join(' '))}" onerror="this.outerHTML='<span class=&quot;no big&quot;>✗ NO IMAGE</span>'">` : '<span class="no big">✗ NO IMAGE</span>'}</div>
+        <div class="did">${idRows.map(([k, x]) => `<span>${k}</span><span>${x || '<i>—</i>'}</span>`).join('')}</div>
+      </div>
       <div class="dinfo">
-        <h3>${esc([brand, model].filter(Boolean).join(' ') || 'Watch')}</h3>
-        <div class="dsub">${esc(sub)}</div>
         <div class="dkv">${fields.map(([k, x]) => `<span>${k}</span><span>${x}</span>`).join('')}</div>
         ${extra.length ? `<details class="dmore"><summary>All fields (${extra.length} more)</summary><div class="dkv">${extra.map(c => `<span>${esc(pretty(c))}</span><span>${/^https?:/.test(String(r[c])) ? `<a href="${esc(r[c])}" target="_blank" rel="noopener">${esc(r[c])}</a>` : esc(display(c, r[c]))}</span>`).join('')}</div></details>` : ''}
       </div>
